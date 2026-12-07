@@ -8,6 +8,13 @@
       "when": 1796682528840,
       "tag": "0000_tighten_community_interaction_access",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796682920147,
+      "tag": "0001_secure_shared_community_reads",
+      "breakpoints": true
     }
   ]
 }

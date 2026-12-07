@@ -2,9 +2,8 @@ import { useMemo, useState } from 'react';
 import Layout from '@/components/Layout';
 import { motion } from 'framer-motion';
 import { Plus, Loader2 } from 'lucide-react';
-import { useAuth } from '@/contexts/AuthContext';
 import { useQuery } from '@tanstack/react-query';
-import { getReactionsForPosts, getAuthorProfiles } from '@/lib/database';
+import { getReactionsForPosts, getAuthorProfiles, getPosts } from '@/lib/database';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import PostCard, { POST_TYPE_META } from '@/components/community/PostCard';
@@ -20,7 +19,6 @@ const FILTERS: Array<{ id: string; label: string }> = [
 ];
 
 export default function Community() {
-  useAuth();
   const [filter, setFilter] = useState<string>('all');
   const [topicFilter, setTopicFilter] = useState<string | null>(null);
   const [sort, setSort] = useState<'recent' | 'trending'>('recent');
@@ -28,16 +26,7 @@ export default function Community() {
 
   const { data: rawPosts = [], isLoading } = useQuery({
     queryKey: ['posts', filter],
-    queryFn: async () => {
-      // Map our id to legacy filter format
-      const f = filter === 'all' ? 'All' : filter;
-      // Bypass legacy mapping: directly query
-      const { supabase } = await import('@/integrations/supabase/client');
-      let q = supabase.from('community_posts').select('*').order('created_at', { ascending: false });
-      if (filter !== 'all') q = q.eq('post_type', filter);
-      const { data } = await q;
-      return data || [];
-    },
+    queryFn: () => getPosts(filter),
   });
 
   const posts = useMemo(() => {

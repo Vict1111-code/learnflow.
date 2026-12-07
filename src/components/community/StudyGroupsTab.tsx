@@ -28,6 +28,7 @@ function GroupCard({ group, currentUserId }: { group: StudyGroup; currentUserId:
   const isOwner = group.owner_id === currentUserId;
   const approved = members.filter((m) => m.status === 'approved');
   const pending = members.filter((m) => m.status === 'pending');
+  const memberCount = group.member_count ?? approved.length;
 
   const reload = () => {
     qc.invalidateQueries({ queryKey: ['group-members', group.id] });
@@ -55,7 +56,7 @@ function GroupCard({ group, currentUserId }: { group: StudyGroup; currentUserId:
           {group.description && <p className="mt-2 text-sm text-muted-foreground">{group.description}</p>}
           <div className="mt-3 flex items-center gap-2 text-xs text-muted-foreground">
             <Users className="h-3.5 w-3.5" />
-            <span>{approved.length} member{approved.length === 1 ? '' : 's'}</span>
+            <span>{memberCount} member{memberCount === 1 ? '' : 's'}</span>
             {isOwner && pending.length > 0 && (
               <span className="rounded-full bg-primary/20 px-2 py-0.5 text-[10px] font-semibold text-primary">{pending.length} pending</span>
             )}
@@ -74,7 +75,7 @@ function GroupCard({ group, currentUserId }: { group: StudyGroup; currentUserId:
               <LogOut className="mr-1 h-3 w-3" /> Leave
             </Button>
           )}
-          {isOwner && (
+          {isOwner && group.invite_code && (
             <Button size="sm" variant="ghost" onClick={() => { navigator.clipboard.writeText(group.invite_code); toast.success('Invite code copied'); }}>
               <Copy className="mr-1 h-3 w-3" /> {group.invite_code}
             </Button>
@@ -170,7 +171,7 @@ function JoinByCodeDialog({ open, onOpenChange }: { open: boolean; onOpenChange:
     if (!user) return;
     setBusy(true);
     try {
-      await joinByInviteCode(code, user.id);
+      await joinByInviteCode(code);
       toast.success('Joined group');
       onOpenChange(false); setCode('');
       qc.invalidateQueries({ queryKey: ['study-groups'] });

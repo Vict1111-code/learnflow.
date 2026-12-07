@@ -1321,6 +1321,31 @@ export type Database = {
           reaction_type: string
         }[]
       }
+      get_shared_community_posts: {
+        Args: { _post_type?: string }
+        Returns: {
+          content: string
+          created_at: string
+          id: string
+          post_type: string
+          title: string
+          topic: string
+          updated_at: string
+          upvotes: number
+          user_id: string
+        }[]
+      }
+      get_shared_post_comments: {
+        Args: { _post_id: string }
+        Returns: {
+          content: string
+          created_at: string
+          id: string
+          parent_id: string
+          post_id: string
+          user_id: string
+        }[]
+      }
       get_top_contributors: {
         Args: { _limit?: number }
         Returns: {
@@ -1352,6 +1377,20 @@ export type Database = {
           xp: number
         }[]
       }
+      get_visible_study_groups: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          created_at: string
+          description: string
+          id: string
+          invite_code: string
+          member_count: number
+          name: string
+          owner_id: string
+          topic: string
+          updated_at: string
+        }[]
+      }
       is_group_member: {
         Args: { _group_id: string; _user_id: string }
         Returns: boolean
@@ -1364,6 +1403,10 @@ export type Database = {
       is_mentor_of: {
         Args: { _mentee: string; _mentor: string }
         Returns: boolean
+      }
+      join_study_group_by_invite: {
+        Args: { _invite_code: string }
+        Returns: string
       }
       mark_mentor_activity_read: {
         Args: Record<PropertyKey, never>

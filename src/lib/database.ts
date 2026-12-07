@@ -352,17 +352,12 @@ export async function createPost(post: Omit<CommunityPost, 'id' | 'created_at' |
 }
 
 export async function getPosts(filter?: string) {
-  let query = supabase
-    .from('community_posts')
-    .select('*')
-    .order('created_at', { ascending: false });
-  
-  if (filter && filter !== 'All') {
-    const postType = filter.toLowerCase().slice(0, -1);
-    query = query.eq('post_type', postType);
-  }
-  
-  const { data, error } = await query;
+  const postType = filter && filter.toLowerCase() !== 'all'
+    ? filter.toLowerCase().trim().replace(/\s+/g, '_').replace(/s$/, '')
+    : null;
+  const { data, error } = await (supabase as any).rpc('get_shared_community_posts', {
+    _post_type: postType,
+  });
   if (error) throw error;
   return data || [];
 }
@@ -418,12 +413,11 @@ export interface PostComment {
 }
 
 export async function getComments(postId: string): Promise<PostComment[]> {
-  const { data } = await (supabase as any)
-    .from('post_comments')
-    .select('*')
-    .eq('post_id', postId)
-    .order('created_at', { ascending: true });
-  return (data as PostComment[]) || [];
+  const { data, error } = await (supabase as any).rpc('get_shared_post_comments', {
+    _post_id: postId,
+  });
+  if (error) throw error;
+  return (data as PostComment[] | null) || [];
 }
 
 export async function addComment(postId: string, userId: string, content: string, parentId?: string | null) {
@@ -457,9 +451,10 @@ export interface StudyGroup {
   name: string;
   description: string | null;
   owner_id: string;
-  invite_code: string;
+  invite_code: string | null;
   topic: string | null;
   created_at: string;
+  member_count?: number;
 }
 
 export interface StudyGroupMember {
@@ -472,10 +467,8 @@ export interface StudyGroupMember {
 }
 
 export async function listStudyGroups() {
-  const { data } = await (supabase as any)
-    .from('study_groups')
-    .select('*')
-    .order('created_at', { ascending: false });
+  const { data, error } = await (supabase as any).rpc('get_visible_study_groups');
+  if (error) throw error;
   return (data as StudyGroup[]) || [];
 }
 
@@ -504,20 +497,13 @@ export async function requestJoinGroup(groupId: string, userId: string) {
   if (error) throw error;
 }
 
-export async function joinByInviteCode(code: string, userId: string) {
-  const { data: group, error } = await (supabase as any)
-    .from('study_groups')
-    .select('id')
-    .eq('invite_code', code.trim())
-    .maybeSingle();
+export async function joinByInviteCode(code: string) {
+  const { data, error } = await (supabase as any).rpc('join_study_group_by_invite', {
+    _invite_code: code.trim(),
+  });
   if (error) throw error;
-  if (!group) throw new Error('Invalid invite code');
-  // Invite codes auto-approve
-  const { error: insErr } = await (supabase as any)
-    .from('study_group_members')
-    .insert({ group_id: group.id, user_id: userId, role: 'member', status: 'approved' });
-  if (insErr && !String(insErr.message).includes('duplicate')) throw insErr;
-  return group.id as string;
+  if (typeof data !== 'string') throw new Error('Invalid invite code');
+  return data;
 }
 
 export async function approveGroupMember(memberId: string) {
