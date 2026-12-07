@@ -137,7 +137,7 @@ export default function Community() {
                       <PostCard
                         key={p.id}
                         post={p}
-                        reactions={reactions as any}
+                        reactions={reactions}
                         author={(authors as any)[p.user_id]}
                         index={i}
                       />

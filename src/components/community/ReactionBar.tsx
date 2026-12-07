@@ -1,9 +1,7 @@
 import { useMemo } from 'react';
 import { Heart, Lightbulb, Zap, CheckCircle2, ArrowUp } from 'lucide-react';
-import { ReactionType, REACTION_TYPES } from '@/lib/database';
+import { PostReactionSummary, ReactionType, REACTION_TYPES } from '@/lib/database';
 import { cn } from '@/lib/utils';
-
-interface ReactionRow { post_id: string; user_id: string; reaction_type: ReactionType }
 
 const META: Record<ReactionType, { icon: typeof Heart; label: string; className: string }> = {
   helpful: { icon: Heart, label: 'Helpful', className: 'text-rose-400' },
@@ -16,7 +14,7 @@ const META: Record<ReactionType, { icon: typeof Heart; label: string; className:
 interface Props {
   postId: string;
   userId: string | null;
-  reactions: ReactionRow[];
+  reactions: PostReactionSummary[];
   onToggle: (reaction: ReactionType) => void;
 }
 
@@ -31,11 +29,13 @@ export default function ReactionBar({ postId, userId, reactions, onToggle }: Pro
     };
     for (const r of reactions) {
       if (r.post_id !== postId) continue;
-      out[r.reaction_type].count += 1;
-      if (userId && r.user_id === userId) out[r.reaction_type].mine = true;
+      const summary = out[r.reaction_type];
+      if (!summary) continue;
+      summary.count = Number(r.reaction_count) || 0;
+      summary.mine = r.reacted_by_me;
     }
     return out;
-  }, [reactions, postId, userId]);
+  }, [reactions, postId]);
 
   return (
     <div className="flex flex-wrap items-center gap-1.5">

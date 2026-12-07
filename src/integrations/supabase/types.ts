@@ -1312,6 +1312,15 @@ export type Database = {
           xp: number
         }[]
       }
+      get_post_reaction_summary: {
+        Args: { _post_ids: string[] }
+        Returns: {
+          post_id: string
+          reacted_by_me: boolean
+          reaction_count: number
+          reaction_type: string
+        }[]
+      }
       get_top_contributors: {
         Args: { _limit?: number }
         Returns: {

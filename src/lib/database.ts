@@ -370,6 +370,13 @@ export async function getPosts(filter?: string) {
 export const REACTION_TYPES = ['helpful', 'insightful', 'motivating', 'solved', 'upvote'] as const;
 export type ReactionType = typeof REACTION_TYPES[number];
 
+export interface PostReactionSummary {
+  post_id: string;
+  reaction_type: ReactionType;
+  reaction_count: number | string;
+  reacted_by_me: boolean;
+}
+
 export async function toggleUpvote(postId: string, userId: string) {
   return toggleReaction(postId, userId, 'upvote');
 }
@@ -393,11 +400,11 @@ export async function toggleReaction(postId: string, userId: string, reaction: R
 
 export async function getReactionsForPosts(postIds: string[]) {
   if (postIds.length === 0) return [];
-  const { data } = await (supabase as any)
-    .from('post_reactions')
-    .select('post_id, user_id, reaction_type')
-    .in('post_id', postIds);
-  return data || [];
+  const { data, error } = await (supabase as any).rpc('get_post_reaction_summary', {
+    _post_ids: postIds,
+  });
+  if (error) throw error;
+  return (data as PostReactionSummary[] | null) || [];
 }
 
 // Comments (with nesting)

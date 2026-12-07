@@ -3,7 +3,7 @@ import { motion } from 'framer-motion';
 import { MessageSquare, HelpCircle, Trophy, Link2, Code2, FolderGit2, BookOpen, ChevronDown, ChevronUp } from 'lucide-react';
 import ReactionBar from './ReactionBar';
 import CommentThread from './CommentThread';
-import { ReactionType, toggleReaction, CommunityPost } from '@/lib/database';
+import { ReactionType, PostReactionSummary, toggleReaction, CommunityPost } from '@/lib/database';
 import { useAuth } from '@/contexts/AuthContext';
 import { useQueryClient } from '@tanstack/react-query';
 import { formatDistanceToNowStrict } from 'date-fns';
@@ -21,7 +21,7 @@ export const POST_TYPE_META: Record<string, { icon: any; label: string; classNam
 
 interface Props {
   post: CommunityPost;
-  reactions: { post_id: string; user_id: string; reaction_type: ReactionType }[];
+  reactions: PostReactionSummary[];
   author?: { name: string; avatar_url: string | null };
   index: number;
 }
